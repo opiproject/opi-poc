@@ -33,7 +33,7 @@ start_containers() {
 run_integration_tests() {
     docker-compose ps
     # shellcheck disable=SC2046
-    uniq -c <<< "$(sort <<< "$(docker inspect --format='{{json .State.Health.Status}}' $(docker-compose ps -q))")"
+    uniq -c <<< "$(sort <<< "$(docker inspect --format='{{if .State.Health}}{{json .State.Health.Status}}{{else}}"none"{{end}}' $(docker-compose ps -q))")"
 
     # TODO: replace sleep with timeouted-wait for all services to become healthy
     echo wait 5s... && sleep 5s
@@ -131,7 +131,7 @@ run_integration_tests() {
     # This should be last
     docker-compose ps
     # shellcheck disable=SC2046
-    uniq -c <<< "$(sort <<< "$(docker inspect --format='{{json .State.Health.Status}}' $(docker-compose ps -q))")"
+    uniq -c <<< "$(sort <<< "$(docker inspect --format='{{if .State.Health}}{{json .State.Health.Status}}{{else}}"none"{{end}}' $(docker-compose ps -q))")"
 }
 
 acquire_logs() {
