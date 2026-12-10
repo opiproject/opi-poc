@@ -14,6 +14,9 @@
 
 set -eo pipefail
 
+# User for ssh connections to the infra and xPU machines
+SSH_USER=${SSH_USER:-ubuntu}
+
 # Enable debug if running in CI
 if [ -n "${CI}" ] && [ "${CI}" == "true" ]
 then
@@ -51,7 +54,7 @@ deploy_xpu() {
 
     # Deploy to laptop/VM/server
     export COMPOSE_FILE=docker-compose.otel.yml:docker-compose.spdk.yml:docker-compose.pxe.yml:docker-compose.networks.yml
-    [[ -n ${INFRA_IP_ADDRESS} ]] && export DOCKER_HOST="ssh://ubuntu@${INFRA_IP_ADDRESS}"
+    [[ -n ${INFRA_IP_ADDRESS} ]] && export DOCKER_HOST="ssh://${SSH_USER}@${INFRA_IP_ADDRESS}"
     bash -c "${DC} up -d"
 
     # Deploy to x86 HOST where xPU is plugged into (were actual apps are running like iperf, fio, ...)
@@ -61,7 +64,7 @@ deploy_xpu() {
 
     # Deploy to XPU
     export COMPOSE_FILE=docker-compose.xpu.yml:docker-compose.networks.yml
-    [[ -n ${XPU_IP_ADDRESS} ]] && export DOCKER_HOST="ssh://ubuntu@${XPU_IP_ADDRESS}"
+    [[ -n ${XPU_IP_ADDRESS} ]] && export DOCKER_HOST="ssh://${SSH_USER}@${XPU_IP_ADDRESS}"
     bash -c "${DC} up -d"
 }
 
